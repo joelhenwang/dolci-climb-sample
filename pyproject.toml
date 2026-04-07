@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "climb-local"
+version = "0.1.0"
+description = "Single-machine CLIMB-like pipeline for streaming .jsonl.zst pretraining corpora."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "joblib>=1.4",
+  "numpy>=1.26",
+  "scikit-learn>=1.5",
+  "tiktoken>=0.8",
+  "zstandard>=0.23",
+]
+
+[project.optional-dependencies]
+ml = [
+  "sentence-transformers>=3.0",
+  "torch>=2.4",
+  "transformers>=4.45",
+]
+dev = [
+  "pytest>=8.3",
+]
+
+[project.scripts]
+climb-local = "climb_local.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,43 @@
+Metadata-Version: 2.4
+Name: climb-local
+Version: 0.1.0
+Summary: Single-machine CLIMB-like pipeline for streaming .jsonl.zst pretraining corpora.
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: joblib>=1.4
+Requires-Dist: numpy>=1.26
+Requires-Dist: scikit-learn>=1.5
+Requires-Dist: tiktoken>=0.8
+Requires-Dist: zstandard>=0.23
+Provides-Extra: ml
+Requires-Dist: sentence-transformers>=3.0; extra == "ml"
+Requires-Dist: torch>=2.4; extra == "ml"
+Requires-Dist: transformers>=4.45; extra == "ml"
+Provides-Extra: dev
+Requires-Dist: pytest>=8.3; extra == "dev"
+
+# climb-local
+
+`climb-local` is a single-machine, resumable pipeline for:
+
+- scanning `.jsonl.zst` pretraining corpora
+- chunking records with GPT-2 token boundaries from `tiktoken`
+- embedding chunks with a semantic embedder
+- clustering the resulting vectors
+- materializing clustered chunk shards
+- running a small CLIMB-like mixture search with proxy language models
+
+## Quickstart
+
+```bash
+python -m pip install -e ".[dev]"
+python -m climb_local scan --input-dir /path/to/corpus --work-dir ./artifacts
+python -m climb_local chunk --work-dir ./artifacts
+python -m climb_local embed --work-dir ./artifacts --backend hash
+python -m climb_local cluster-fit --work-dir ./artifacts
+python -m climb_local cluster-assign --work-dir ./artifacts
+python -m climb_local materialize --work-dir ./artifacts
+python -m climb_local search --work-dir ./artifacts
+```
+
+The `hash` embedder exists for testing and smoke runs. For real use on ROCm/PyTorch, install the optional `ml` dependencies and use the default embedding backend.
